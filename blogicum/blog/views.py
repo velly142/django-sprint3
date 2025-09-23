@@ -6,6 +6,7 @@ from .models import Post, Category
 
 ORDER_BY_LATEST = '-pub_date'
 
+
 def object_filters():
     return Post.objects.filter(
         is_published=True,
