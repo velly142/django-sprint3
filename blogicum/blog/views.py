@@ -4,6 +4,8 @@ from django.utils import timezone
 from .models import Post, Category
 
 
+ORDER_BY_LATEST = '-pub_date'
+
 def object_filters():
     return Post.objects.filter(
         is_published=True,
@@ -17,11 +19,10 @@ def category_posts(request, category_slug):
         Category,
         slug=category_slug,
         is_published=True)
-    post_list = Post.objects.filter(
+    post_list = category.posts.filter(
         is_published=True,
-        category=category,
         pub_date__lte=timezone.now()
-    ).order_by('-pub_date')
+    ).order_by(ORDER_BY_LATEST)
     context = {'category': category, 'post_list': post_list}
 
     return render(request, 'blog/category.html', context)
@@ -37,6 +38,6 @@ def index(request):
     post_list = object_filters().select_related(
         'location',
         'author'
-    ).order_by('-pub_date')[:5]
+    ).order_by(ORDER_BY_LATEST)[:5]
     context = {'post_list': post_list}
     return render(request, 'blog/index.html', context)
